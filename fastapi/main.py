@@ -3,21 +3,14 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
-import redis
+
+from services.redis_service import increment_visits, get_visits, check_redis_connection
 
 app = FastAPI()
 
 # Статика и шаблоны
 app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
-
-# Подключение к Redis (без пароля, порт 6379)
-redis_client = redis.Redis(
-    host="localhost",
-    port=6379,
-    db=0,
-    decode_responses=True
-)
 
 # Pydantic модель
 class Item(BaseModel):
@@ -54,23 +47,25 @@ async def delete_item(item_id: int):
         return {"message": "Item deleted", "item": deleted_item}
     return {"error": "Item not found"}
 
-# === Шаблон + проверка Redis ===
+# === Главная страница + счётчик посещений ===
 @app.get("/", response_class=HTMLResponse)
 async def read_root(request: Request):
     message = "Hello"
-    redis_status = "Redis недоступен"
+    redis_status = check_redis_connection()
+
+    # Увеличиваем счётчик при каждом заходе
     try:
-        if redis_client.ping():
-            redis_status = "Redis подключён"
+        visits = increment_visits()
     except Exception:
-        redis_status = "Redis недоступен"
+        visits = get_visits()
 
     return templates.TemplateResponse(
         request,
         "index.html",
         {
             "message": message,
-            "redis_status": redis_status
+            "redis_status": redis_status,
+            "visits": visits
         }
     )
 
