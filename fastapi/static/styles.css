@@ -11,18 +11,8 @@ form {
     margin-top: 20px;
 }
 
-.items-list {
-    padding-left: 22px;
-}
-
-.item-card {
-    margin-bottom: 14px;
-}
-
-.item-card h4 {
-    margin-bottom: 4px;
-}
-
-.item-card p {
-    margin-top: 0;
+.redis-status {
+    font-size: 20px;
+    font-weight: bold;
+    color: green;
 }
